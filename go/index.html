@@ -85,35 +85,36 @@ body{background-color:#2C1946;background-image:radial-gradient(ellipse at 12% 5%
 .summary-fireworks .finale-right{left:88%;top:62%;color:#A9DCFF;animation-delay:1.6s}
 .summary .summary-actions{justify-content:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.summary-radiance::before{animation:none}.summary-fireworks .firework{animation:none;transform:scale(.55);opacity:.6}}
+.word-picture-wrap{display:block;max-width:100%;min-width:0}.image-credit{display:block;margin:3px auto 0;max-width:100%;font-size:9px;line-height:1.25;color:#D2C0E5;overflow-wrap:anywhere}.image-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.word-thumbnail+.image-credit{max-width:88px;font-size:8px}
 </style>
-<link rel="stylesheet" href="assets/learning-history.css?v=1.085">
-<link rel="stylesheet" href="assets/automatiseren.css?v=1.085">
-<link rel="stylesheet" href="assets/feedback-motion.css?v=1.085">
+<link rel="stylesheet" href="assets/learning-history.css?v=1.086">
+<link rel="stylesheet" href="assets/automatiseren.css?v=1.086">
+<link rel="stylesheet" href="assets/feedback-motion.css?v=1.086">
 </head>
 <body><div class="app" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/learning-history.js?v=1.085"></script>
-<link rel="stylesheet" href="assets/learning-insights.css?v=1.085">
-<script src="assets/learning-insights.js?v=1.085"></script>
-<script src="assets/history-delete.js?v=1.085"></script>
-<script src="assets/answer-ribbon.js?v=1.085"></script>
-<link rel="stylesheet" href="assets/answer-ribbon.css?v=1.085">
-<script src="assets/automatiseren.js?v=1.085"></script>
-<script src="assets/math-timed.js?v=1.085"></script>
-<script src="assets/home-music.js?v=1.085"></script>
-<script src="assets/reading-data.js?v=1.085"></script>
-<script src="assets/reading-recording.js?v=1.085"></script>
-<script src="assets/reading-felix.js?v=1.085"></script>
-<script src="assets/reading.js?v=1.085"></script>
-<script src="assets/reading-full.js?v=1.085"></script>
-<link rel="stylesheet" href="assets/reading.css?v=1.085">
-<link rel="stylesheet" href="assets/home-music.css?v=1.085">
-<link rel="stylesheet" href="assets/meander.css?v=1.085">
-<script src="assets/meander.js?v=1.085"></script>
-<script src="assets/naut.js?v=1.085"></script>
+<script src="assets/learning-history.js?v=1.086"></script>
+<link rel="stylesheet" href="assets/learning-insights.css?v=1.086">
+<script src="assets/learning-insights.js?v=1.086"></script>
+<script src="assets/history-delete.js?v=1.086"></script>
+<script src="assets/answer-ribbon.js?v=1.086"></script>
+<link rel="stylesheet" href="assets/answer-ribbon.css?v=1.086">
+<script src="assets/automatiseren.js?v=1.086"></script>
+<script src="assets/math-timed.js?v=1.086"></script>
+<script src="assets/home-music.js?v=1.086"></script>
+<script src="assets/reading-data.js?v=1.086"></script>
+<script src="assets/reading-recording.js?v=1.086"></script>
+<script src="assets/reading-felix.js?v=1.086"></script>
+<script src="assets/reading.js?v=1.086"></script>
+<script src="assets/reading-full.js?v=1.086"></script>
+<link rel="stylesheet" href="assets/reading.css?v=1.086">
+<link rel="stylesheet" href="assets/home-music.css?v=1.086">
+<link rel="stylesheet" href="assets/meander.css?v=1.086">
+<script src="assets/meander.js?v=1.086"></script>
+<script src="assets/naut.js?v=1.086"></script>
 <script>
 const STORAGE_KEY="wordCornerData_v2";
-const APP_VERSION="V1.085";
+const APP_VERSION="V1.086";
 const SUPABASE_URL="https://cnhgylfzfrhvxmgrvddm.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_pL3j2Udqqmw-AqhWVTvWtA_7_D-zJOi";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -200,33 +201,62 @@ const IMAGE_QUERIES={
  "de mentaliteit":"team", "misgrijpen":"baseball",
  "de motivatie":"goal", "passief":"sitting"
 };
+const COMMONS_API="https://commons.wikimedia.org/w/api.php";
 let IMAGE_URLS={};
-function imageSeed(text){return [...text].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%100000}
-function imageServiceUrl(w,queryString){let term=w.term.toLowerCase(),query=IMAGE_QUERIES[term]||term.replace(/^de |^het /,"").replace(/\s+/g,",");return `https://loremflickr.com/900/450/${encodeURIComponent(query)}?${queryString}`}
-function generatedImageUrl(w,lock){return imageServiceUrl(w,`lock=${lock}&v=${lock}`)}
-function imageKey(w){return `${state.listId}:${w.id}`}
-function imageUrl(w){return IMAGE_URLS[imageKey(w)]||generatedImageUrl(w,imageSeed(w.term))}
 const FALLBACK_IMAGES=Array.from({length:6},(_,i)=>`assets/fallback-car-${i+1}.png`);
-const fallbackChoices=new Map(),resolvedImages=new Map();
-function fallbackImage(key){if(!fallbackChoices.has(key))fallbackChoices.set(key,FALLBACK_IMAGES[Math.floor(Math.random()*6)]);return fallbackChoices.get(key)}
-function isSearchImage(url){try{return /(^|\.)loremflickr\.com$/.test(new URL(url,location.href).hostname)}catch(e){return false}}
-async function resolveSearchImage(url,key){
- if(!resolvedImages.has(url))resolvedImages.set(url,(async()=>{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-  try{
-   const response=await fetch(url,{signal:controller.signal});
-   const path=new URL(response.url).pathname;
-   // Only accept identifiable Flickr photo filenames, never a provider placeholder.
-   if(!response.ok||!response.headers.get("content-type")?.startsWith("image/")||!/\d{6,}_[a-f0-9]{8,}/i.test(path)||/tomboli|default|placeholder/i.test(path))return null;
-   return URL.createObjectURL(await response.blob())
-  }catch(e){return null}finally{clearTimeout(timer)}
- })());
- return await resolvedImages.get(url)||fallbackImage(key)
+const fallbackChoices=new Map(),autoImageCache=new Map(),commonsSearchCache=new Map(),commonsRequestQueue=[];
+let commonsRequestsActive=0;
+function imageKey(w){return `${state.listId}:${w.id}`}
+function fallbackImage(key){if(!fallbackChoices.has(key))fallbackChoices.set(key,FALLBACK_IMAGES[Math.floor(Math.random()*FALLBACK_IMAGES.length)]);return fallbackChoices.get(key)}
+function imageSourceUrl(url){try{let parsed=new URL(url,location.href);parsed.hash="";return parsed.href}catch(e){return url}}
+function imageCreditFromUrl(url){try{const hash=new URL(url,location.href).hash,marker="#kg-credit=";return hash.startsWith(marker)?JSON.parse(decodeURIComponent(hash.slice(marker.length))):null}catch(e){return null}}
+function imageCreditMarkup(credit){if(!credit)return "";return `<span class="image-credit"><a href="${esc(credit.pageUrl)}" target="_blank" rel="noopener">${esc(credit.title||"Wikimedia Commons")} · ${esc(credit.author||"Wikimedia Commons")}</a> · <a href="${esc(credit.licenseUrl||credit.pageUrl)}" target="_blank" rel="noopener">${esc(credit.license||"licentie")}</a> · uitsnede</span>`}
+function setWordImage(img,result){
+ if(!result){useFallbackImage(img);return}
+ img.src=imageSourceUrl(result.url);img.style.objectFit="cover";img.style.background="";
+ const wrap=img.closest(".word-picture-wrap");if(wrap){wrap.querySelector(".image-credit")?.remove();wrap.insertAdjacentHTML("beforeend",imageCreditMarkup(result.credit))}
 }
-function useFallbackImage(img){img.onerror=null;img.src=img.dataset.fallback;img.style.objectFit="contain";img.style.background="#fff"}
+function useFallbackImage(img){img.onerror=null;img.src=img.dataset.fallback;img.style.objectFit="contain";img.style.background="#fff";img.closest(".word-picture-wrap")?.querySelector(".image-credit")?.remove()}
+function cleanImageTerm(value){return String(value||"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/^(de|het|een)\s+/i,"").replace(/[,;]+/g," ").replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim()}
+function imageSearchQueries(w){
+ const term=cleanImageTerm(w.term),mapped=IMAGE_QUERIES[String(w.term||"").trim().toLowerCase()]||"";
+ const stop=new Set("de het een en of van voor met door om aan op in uit is zijn wordt worden die dat wat hoe waarmee waardoor zodat ergens anders heen gaat je jij hij zij het zijn als bij naar niet wel heel meer minder makkelijk moeilijk gebruikt kleur geeft waardoor welke iemand iets vaak dieren dier plant planten hard zachte delen deel lijf lichaam".split(" "));
+ const context=String(w.explanationNl||"").toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter(t=>t.length>2&&!stop.has(t)).slice(0,5).join(" ");
+ return [...new Set([cleanImageTerm(w.imageSearchTerm),cleanImageTerm(mapped),term,context].filter(Boolean))].slice(0,4)
+}
+function enqueueCommonsFetch(url,signal){return new Promise((resolve,reject)=>{commonsRequestQueue.push({url,signal,resolve,reject});pumpCommonsQueue()})}
+function pumpCommonsQueue(){while(commonsRequestsActive<3&&commonsRequestQueue.length){const task=commonsRequestQueue.shift();commonsRequestsActive++;fetch(task.url,{signal:task.signal}).then(task.resolve,task.reject).finally(()=>{commonsRequestsActive--;pumpCommonsQueue()})}}
+function wikiPlainText(value){const node=document.createElement("span");node.innerHTML=String(value||"");return node.textContent.replace(/\s+/g," ").trim()}
+async function commonsSearch(query){
+ const key=query.toLowerCase();if(commonsSearchCache.has(key))return commonsSearchCache.get(key);
+ const request=(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000),url=new URL(COMMONS_API),params={action:"query",format:"json",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"12",prop:"imageinfo",iiprop:"url|extmetadata|size",iiurlwidth:"900",origin:"*"};
+  Object.entries(params).forEach(([name,value])=>url.searchParams.set(name,value));
+  try{
+   const response=await enqueueCommonsFetch(url.href,controller.signal);if(!response.ok)throw Error(`Wikimedia HTTP ${response.status}`);
+   const data=await response.json(),pages=Object.values(data.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+   return pages.flatMap(page=>{
+    const info=page.imageinfo?.[0],mime=String(info?.mime||"").toLowerCase(),title=String(page.title||"").replace(/^File:/i,"");
+    if(!info?.thumburl||!/^https:\/\/upload\.wikimedia\.org\//i.test(info.thumburl)||(mime&&!/^image\/(jpeg|png|webp|gif)$/.test(mime))||/\b(logo|icon|screenshot|meme)\b/i.test(title))return [];
+    const ext=info.extmetadata||{},credit={title,author:wikiPlainText(ext.Artist?.value)||wikiPlainText(ext.Credit?.value)||wikiPlainText(info.user)||"Wikimedia Commons",license:wikiPlainText(ext.LicenseShortName?.value)||wikiPlainText(ext.License?.value)||"zie bronpagina",licenseUrl:ext.LicenseUrl?.value||info.descriptionurl,pageUrl:info.descriptionurl||`https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g,"_"))}`};
+    return [{url:info.thumburl,credit}]
+   })
+  }catch(error){commonsSearchCache.delete(key);return []}finally{clearTimeout(timer)}
+ })();commonsSearchCache.set(key,request);return request
+}
+function sameImage(a,b){if(!a||!b)return false;const ca=imageCreditFromUrl(a),cb=b.credit||imageCreditFromUrl(b.url);return imageSourceUrl(a)===imageSourceUrl(b.url)||Boolean(ca?.title&&cb?.title&&ca.title===cb.title)}
+async function findWordImage(w,avoidUrl="",randomize=false){
+ for(const query of imageSearchQueries(w)){
+  if(randomize)commonsSearchCache.delete(query.toLowerCase());
+  const results=await commonsSearch(query),available=results.filter(item=>!sameImage(avoidUrl,item));
+  if(available.length){const shortlist=available.slice(0,8);return shortlist[randomize?Math.floor(Math.random()*shortlist.length):0]}
+ }
+ return null
+}
+function savedImageUrl(result){const url=new URL(result.url);url.hash=`kg-credit=${encodeURIComponent(JSON.stringify(result.credit))}`;return url.href}
 function wordPicture(w,className){
- let key=imageKey(w),url=imageUrl(w),fallback=fallbackImage(key),search=isSearchImage(url);
- return `<img class="${className}" src="${esc(search?fallback:url)}" data-fallback="${esc(fallback)}" ${search?`data-search-image="${esc(url)}" data-image-key="${esc(key)}" style="object-fit:contain;background:#fff"`:""} alt="Afbeelding bij ${esc(w.term)}" loading="lazy" onerror="useFallbackImage(this)">`
+ const key=imageKey(w),saved=IMAGE_URLS[key],fallback=fallbackImage(key),credit=saved?imageCreditFromUrl(saved):null,src=saved?imageSourceUrl(saved):fallback;
+ return `<span class="word-picture-wrap"><img class="${className}" src="${esc(src)}" data-fallback="${esc(fallback)}" data-word-image="true" data-image-key="${esc(key)}" data-word-id="${esc(w.id)}" alt="Afbeelding bij ${esc(w.term)}" loading="lazy" onerror="useFallbackImage(this)">${imageCreditMarkup(credit)}</span>`
 }
 function wordImage(w){let img=wordPicture(w,"word-image");return state.view==="study"&&state.mode==="flashcard"?`<div class="flashcard-image-wrap">${img}${historyControls()}</div>`:img}
 function wordThumbnail(w){return wordPicture(w,"word-thumbnail")}
@@ -234,7 +264,7 @@ function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function localizeKid(k){return k==="哥哥"?"Oudste":k==="弟弟"?"Jongste":k}
 function kidLabel(k){return k==="Oudste"?"Felix · Groep 6":k==="Jongste"?"Max · Groep 4":k}
-function normalizeWord(w){return {id:w.id||uid(),term:w.term||"",definition:w.definition||"",explanationNl:w.explanationNl||w.nlExplanation||"",exampleNl:w.exampleNl||w.nlExample||"",exampleZh:w.exampleZh||w.zhExample||"",stats:w.stats||{correct:0,wrong:0,last:0}}}
+function normalizeWord(w){return {id:w.id||uid(),term:w.term||"",definition:w.definition||"",explanationNl:w.explanationNl||w.nlExplanation||"",exampleNl:w.exampleNl||w.nlExample||"",exampleZh:w.exampleZh||w.zhExample||"",imageSearchTerm:w.imageSearchTerm||w.imageQueryEn||"",stats:w.stats||{correct:0,wrong:0,last:0}}}
 function load(){
  try{
   let raw=localStorage.getItem(STORAGE_KEY);
@@ -255,7 +285,7 @@ async function loadCloudLists(){
 async function loadCloudImages(){
  const {data,error}=await db.from("word_images").select("word_list_id,word_id,image_url");
  if(error){console.info("Afbeeldingen zijn nog niet ingesteld.");return}
- IMAGE_URLS=Object.fromEntries((data||[]).map(x=>[`${x.word_list_id}:${x.word_id}`,x.image_url]));
+ IMAGE_URLS=Object.fromEntries((data||[]).filter(x=>{const url=String(x.image_url||"");return !/(?:^|\/)fallback-car-[1-6]\.png(?:$|[?#])/i.test(url)&&!/loremflickr\.com/i.test(url)}).map(x=>[`${x.word_list_id}:${x.word_id}`,x.image_url]));
 }
 async function createCloudList(list){
  const {data,error}=await db.from("word_lists").insert({name:list.name,kid:list.kid,words:list.words}).select("id,name,kid,words,created_at").single();
@@ -264,14 +294,12 @@ async function createCloudList(list){
 }
 async function changeImage(wordId){
  let l=getList(),w=l?.words.find(x=>x.id===wordId);if(!l||!w)return;
- let random=Math.floor(Math.random()*900000000)+100000000;
- let key=imageKey(w),previous=fallbackImage(key),choices=FALLBACK_IMAGES.filter(x=>x!==previous);
- fallbackChoices.set(key,choices[Math.floor(Math.random()*choices.length)]);
- let candidate=generatedImageUrl(w,random),resolved=await resolveSearchImage(candidate,key);
- let url=resolved.startsWith("assets/")?resolved:candidate;
+ const key=imageKey(w),current=IMAGE_URLS[key]||autoImageCache.get(key)?.url||"",candidate=await findWordImage(w,current,true);
+ if(!candidate){alert("Geen nieuwe passende afbeelding gevonden. Probeer het later opnieuw of gebruik Uploaden.");return false}
+ const url=savedImageUrl(candidate);
  const {error}=await db.from("word_images").upsert({word_list_id:l.id,word_id:wordId,image_url:url},{onConflict:"word_list_id,word_id"});
  if(error){console.error(error);alert("De nieuwe afbeelding kon niet worden opgeslagen. Probeer het opnieuw.");return false}
- IMAGE_URLS[`${l.id}:${wordId}`]=url;render();return true
+ IMAGE_URLS[key]=url;autoImageCache.set(key,candidate);render();return true
 }
 function loadImageFile(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("image"))};img.src=url})}
 async function compressImage(file){
@@ -318,7 +346,7 @@ ${(state.filter==="Alle"?["Felix","Max"]:[state.filter==="Oudste"?"Felix":"Max"]
 function detail(){
  let l=getList(); if(!l){state.view="home";return home()}
  let rows=l.words.map(w=>`<div class="word-row"><div><span class="cell-label">Nederlandse uitleg</span>${esc(w.explanationNl)||"—"}</div><div><span class="cell-label">Nederlands woord</span><b>${esc(w.term)}</b></div><div><span class="cell-label">Nederlands voorbeeld</span>${esc(w.exampleNl)||"—"}</div><div><span class="cell-label">Chinese betekenis</span>${esc(w.definition)}</div><div><span class="cell-label">Chinees voorbeeld</span>${esc(w.exampleZh)||"—"}</div><div><span class="cell-label">Afbeelding</span>${wordThumbnail(w)}</div><div class="image-actions"><button class="change-image" data-change-image="${esc(w.id)}">↻ Nieuwe🖼️</button><button class="upload-image" data-upload-image="${esc(w.id)}">📤 Uploaden</button></div></div>`).join("");
- return `<button class="back" id="back">‹ Terug naar alle woordenlijsten</button><div class="detail-header"><div><h2>${esc(l.name)}</h2><div class="meta">${esc(kidLabel(l.kid))} · ${l.words.length} woorden · vijf velden</div></div></div>
+ return `<button class="back" id="back">‹ Terug naar alle woordenlijsten</button><div class="detail-header"><div><h2>${esc(l.name)}</h2><div class="meta">${esc(kidLabel(l.kid))} · ${l.words.length} woorden · vijf velden, optionele afbeeldingszoekterm</div></div></div>
  <div class="mode-grid">
  ${modeCard("🧠","Flashcards","Betekenis + Nederlandse uitleg + tweetalige voorbeelden","flashcard")}${modeCard("✅","Leren","Kies de juiste betekenis","mc")}
  </div>
@@ -342,7 +370,7 @@ function modal(){
  let overlay=document.createElement("div");overlay.className="modal-overlay";overlay.id="overlay";
  // The Dutch modal markup is set immediately below.
  document.getElementById("app").appendChild(overlay);
- overlay.innerHTML=`<div class="modal"><h2>${isEdit?"Woorden toevoegen/bewerken":"Nieuwe woordenlijst"}</h2><p class="hint">Gebruik per regel 5 velden, gescheiden door een tab: Nederlandse uitleg → Nederlands woord → Nederlands voorbeeld → Chinese betekenis → Chinees voorbeeld.</p>${!isEdit?`<div class="field"><label>Naam van de woordenlijst</label><input id="listName" placeholder="Bijvoorbeeld: Week 1 · Sport"></div><div class="field"><label>Voor</label><div class="kid-choice"><button data-pick="Oudste" class="sel" data-k="Oudste">👦 Oudste</button><button data-pick="Jongste" data-k="Jongste">👧 Jongste</button></div></div>`:""}<div class="field"><label>${isEdit?"Nieuwe woorden":"Woordenlijst"}</label><textarea id="words" placeholder="afleiden\tafleiding\tzorgen dat...\tHet lawaai...\t噪音..."></textarea></div><div class="hint">Scheiding met “ — ” wordt ook ondersteund, maar een tab is aanbevolen omdat Nederlandse voorbeelden leestekens kunnen bevatten.</div><div class="modal-actions"><button class="btn" id="cancel">Annuleren</button><button class="btn primary" id="saveModal">${isEdit?"Toevoegen":"Maken"}</button></div></div>`;
+ overlay.innerHTML=`<div class="modal"><h2>${isEdit?"Woorden toevoegen/bewerken":"Nieuwe woordenlijst"}</h2><p class="hint">Gebruik per regel 5 verplichte velden, gescheiden door een tab: Nederlandse uitleg → Nederlands woord → Nederlands voorbeeld → Chinese betekenis → Chinees voorbeeld. Optioneel veld 6: Engelse zoekwoorden voor een passende afbeelding.</p>${!isEdit?`<div class="field"><label>Naam van de woordenlijst</label><input id="listName" placeholder="Bijvoorbeeld: Week 1 · Sport"></div><div class="field"><label>Voor</label><div class="kid-choice"><button data-pick="Oudste" class="sel" data-k="Oudste">👦 Oudste</button><button data-pick="Jongste" data-k="Jongste">👧 Jongste</button></div></div>`:""}<div class="field"><label>${isEdit?"Nieuwe woorden":"Woordenlijst"}</label><textarea id="words" placeholder="afleiden\tafleiding\tzorgen dat...\tHet lawaai...\t噪音..."></textarea></div><div class="hint">Scheiding met “ — ” wordt ook ondersteund. Zonder veld 6 zoekt de site op het Nederlandse woord en de kernwoorden uit de uitleg.</div><div class="modal-actions"><button class="btn" id="cancel">Annuleren</button><button class="btn primary" id="saveModal">${isEdit?"Toevoegen":"Maken"}</button></div></div>`;
  if(!isEdit){let pickButtons=overlay.querySelectorAll("[data-pick]");pickButtons[0].textContent="🦉 Felix · Groep 6";pickButtons[1].textContent="🐓 Max · Groep 4"}
  let picked="Oudste";overlay.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{picked=b.dataset.pick;overlay.querySelectorAll("[data-pick]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
  document.getElementById("cancel").onclick=()=>{state.modal=null;render()};
@@ -358,7 +386,7 @@ function parse(text){
  return text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
   let p=line.includes("\t")?line.split("\t"):line.split(" — ");
   if(p.length<2)p=line.split(/\s+-\s+/);
-  return {term:(p[0]||"").trim(),definition:(p[1]||"").trim(),explanationNl:(p[2]||"").trim(),exampleNl:(p[3]||"").trim(),exampleZh:(p[4]||"").trim()}
+  return {term:(p[0]||"").trim(),definition:(p[1]||"").trim(),explanationNl:(p[2]||"").trim(),exampleNl:(p[3]||"").trim(),exampleZh:(p[4]||"").trim(),imageSearchTerm:(p[5]||"").trim()}
  }).filter(x=>x.term)
 }
 function start(m,learner="Andere"){
@@ -423,11 +451,11 @@ function handlers(){
  if(typeof nautHandlers==="function")nautHandlers();
  else document.getElementById("openGeo")?.addEventListener("click",()=>alert("De aardrijkskundemodule ontbreekt. Upload ook de volledige assets-map van deze versie en vernieuw de pagina."));
  musicVolumeControls();
- document.querySelectorAll("[data-search-image]").forEach(img=>{
-  resolveSearchImage(img.dataset.searchImage,img.dataset.imageKey).then(url=>{
-   if(!img.isConnected)return;img.src=url;
-   img.style.objectFit=url.startsWith("assets/")?"contain":"cover";
-  })
+ document.querySelectorAll("[data-word-image]").forEach(img=>{
+  const key=img.dataset.imageKey,word=getList()?.words.find(w=>w.id===img.dataset.wordId),saved=IMAGE_URLS[key];
+  if(saved){setWordImage(img,{url:saved,credit:imageCreditFromUrl(saved)});return}
+  if(autoImageCache.has(key)){const cached=autoImageCache.get(key);if(cached)setWordImage(img,cached);return}
+  if(word)findWordImage(word).then(result=>{autoImageCache.set(key,result);if(img.isConnected&&result)setWordImage(img,result)})
  });
  if(state.view==="study"&&state.mode==="mc")document.querySelectorAll("[data-opt]").forEach(button=>{
   let option=shownSession().options[Number(button.dataset.opt)];
