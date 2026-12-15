@@ -2,43 +2,16 @@
 let mathBank=null,mathLoading=false,mathError="",mathRound=null;
 let mathOwner="Felix",mathTimedMode=false;
 function mathShuffle(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
-let mathRecentStories=[];
-try{mathRecentStories=JSON.parse(localStorage.getItem("mathRecentStories_v1")||"[]");if(!Array.isArray(mathRecentStories))mathRecentStories=[]}catch(e){}
-function mathStoryCandidates(){
- const originals=mathBank.weeks.flatMap(w=>w.days.flatMap(d=>d.questions)).filter(q=>q.unit),candidates=[];
- for(const q of originals){
-  candidates.push({...q});
-  // Keep the school's exact wording; only replace its numerical quantities.
-  const add=(numbers,answer)=>{let i=0;const text=q.text.replace(/\d+/g,()=>String(numbers[i++]));candidates.push({...q,id:q.id+":"+numbers.join("-"),text,answer})};
-  if(q.unit==="zakken")for(let perBag=3;perBag<=5;perBag++)for(let bags=11;bags<=15;bags++){const total=perBag*bags;if(total>=44&&total<=60)add([total,perBag],bags)}
-  if(q.unit==="euro")for(let price=26;price<=32;price++)for(let count=2;count<=4;count++)add([price,count],price*count);
-  if(q.unit==="stickers")for(let children=4;children<=6;children++)for(let each=13;each<=17;each++){const total=children*each;if(total>=60&&total<=90)add([children,total],each)}
- }
- return [...new Map(candidates.map(q=>[q.text,q])).values()]
-}
 function mathBuildTest(){
  const all=mathBank.weeks.flatMap(w=>w.days.flatMap(d=>d.questions)),questions=[];
- if(mathBank.owner==="Max"){
-  for(const op of ["+","-"]){const pool=[...new Map(all.filter(q=>q.text.split(" ")[1]===op).map(q=>[q.text,q])).values()];if(pool.length<10)throw Error("Not enough school questions");questions.push(...mathShuffle(pool).slice(0,10))}
-  return mathShuffle(questions)
+ const operators=mathBank.owner==="Max"?["×"]:["+","×","−","÷"];
+ const perOperation=mathBank.owner==="Max"?20:5;
+ for(const operator of operators){
+  const pool=[...new Map(all.filter(q=>!q.unit&&q.operator===operator).map(q=>[q.text,q])).values()];
+  if(pool.length<perOperation)throw Error("Not enough school questions");
+  questions.push(...mathShuffle(pool).slice(0,perOperation))
  }
- // Five questions per operation. Week 5 supplies two of each: 8/20 = 40%.
- for(const op of ["+","x","-",":"]){
-  const unique=items=>[...new Map(items.map(q=>[q.text,q])).values()];
-  const week5=unique(all.filter(q=>!q.unit&&q.id.startsWith("w5-")&&q.text.split(" ")[1]===op));
-  if(week5.length<2)throw Error("Not enough Week 5 school questions");
-  const selected=mathShuffle(week5).slice(0,2),used=new Set(selected.map(q=>q.text));
-  const earlier=unique(all.filter(q=>!q.unit&&!q.id.startsWith("w5-")&&q.text.split(" ")[1]===op&&!used.has(q.text)));
-  if(earlier.length<3)throw Error("Not enough earlier school questions");
-  questions.push(...selected,...mathShuffle(earlier).slice(0,3))
- }
- const candidates=mathStoryCandidates(),fresh=candidates.filter(q=>!mathRecentStories.includes(q.text));
- // Equal chance for each of the three original contexts, independent of variant count.
- const available=fresh.length?fresh:candidates,units=[...new Set(available.map(q=>q.unit))],unit=mathShuffle(units)[0],story=mathShuffle(available.filter(q=>q.unit===unit))[0];
- if(!story)throw Error("No story available");
- mathRecentStories=[...mathRecentStories,story.text].slice(-12);
- try{localStorage.setItem("mathRecentStories_v1",JSON.stringify(mathRecentStories))}catch(e){}
- return [...mathShuffle(questions),story]
+ return mathShuffle(questions)
 }
 async function loadMathBank(){
  if(mathLoading)return;mathLoading=true;mathError="";render();
@@ -67,8 +40,8 @@ function mathStart(learner="Felix"){
  let questions;try{questions=mathBuildTest()}catch(e){alert("De toets kon niet worden samengesteld. Controleer de opgaven.");return}
  stopSound();stopStudyMusic();clearCelebration();historyIndex=null;
  mathRound={index:0,results:[],questions,title:`Automatiseren · ${mathOwner}`};
- state.mode="math";state.session={total:questions.length,correct:0,review:[],finished:false,answered:false,learner:"Felix"};
- beginLearningRecord(learner,{id:`math:${mathOwner}:mix${questions.length}`,name:mathRound.title},"mc");
+ state.mode="math";state.session={total:questions.length,correct:0,review:[],finished:false,answered:false,learner};
+ beginLearningRecord(learner,{id:`math:${mathOwner}:practice${questions.length}`,name:mathRound.title},"mc");
  startStudyMusic();render();mathFocus()
 }
 function mathAudioControls(){return `<div class="audio-controls"><button class="audio-toggle ${audioSettings.music?"on":""}" id="mathMusic" aria-pressed="${audioSettings.music}"><span>🎵 Muziek</span><i class="audio-switch"></i></button><button class="audio-toggle ${audioSettings.sound?"on":""}" id="mathSound" aria-pressed="${audioSettings.sound}"><span>🔊 Geluid</span><i class="audio-switch"></i></button></div>`}

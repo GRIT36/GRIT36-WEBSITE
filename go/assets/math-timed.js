@@ -2,7 +2,7 @@
 let mathTimedTimer=null;
 function isTimedMathRecord(row){return /^math:[^:]+:timed60$/.test(String(row.list_id))}
 function mathTimedPools(){
- return [...mathBank.weeks].sort((a,b)=>b.week-a.week).map(w=>({week:w.week,questions:[...new Map(w.days.flatMap(d=>d.questions).filter(q=>!q.unit).map(q=>[q.text,q])).values()]})).filter(w=>w.questions.length)
+ return [...mathBank.weeks].sort((a,b)=>b.week-a.week).map(w=>({week:w.week,questions:[...new Map(w.days.flatMap(d=>d.questions).filter(q=>!q.unit&&q.original!==false).map(q=>[q.text,q])).values()]})).filter(w=>w.questions.length)
 }
 function mathTimedDraw(){
  const r=mathRound,pools=r.pools;
