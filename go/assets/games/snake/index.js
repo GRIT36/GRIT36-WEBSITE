@@ -13,7 +13,7 @@ const leaderboardStatus = document.getElementById("leaderboardStatus");
 const leaderboardEl = document.getElementById("leaderboards");
 const block = 20;
 const cells = canvas.width / block;
-const levels = { easy: { label: "Makkelijk", speed: 220 }, medium: { label: "Gemiddeld", speed: 165 }, hard: { label: "Moeilijk", speed: 125 } };
+const levels = { easy: { label: "Makkelijk", speed: 880 }, medium: { label: "Gemiddeld", speed: 330 }, hard: { label: "Moeilijk", speed: 125 } };
 let snake, direction, nextDirection, food, score, running, timer;
 let difficulty = "hard", finishedDifficulty = null, requestCounter = 0, pendingRequest = null, leaderboardCache = null;
 
@@ -45,6 +45,7 @@ function endGame() {
   finalScoreEl.textContent = `${score} punten · ${levels[finishedDifficulty].label}`;
   gameOverEl.hidden = false;
   scoreForm.reset();
+  scoreForm.hidden = false;
   saveScoreButton.disabled = false;
   leaderboardStatus.textContent = "Ranglijst laden…";
   requestArcade("load");
@@ -165,12 +166,14 @@ window.addEventListener("message", event => {
   if (data.status !== "ok") {
     leaderboardStatus.textContent = data.message || "Ranglijst niet beschikbaar. Voer de meegeleverde Supabase SQL-update uit.";
     saveScoreButton.disabled = false;
+    scoreForm.hidden = false;
     return;
   }
   renderBoards(data.boards);
   if (data.action === "save") {
     leaderboardStatus.textContent = "Score opgeslagen. Hier staan de hoogste vijf per niveau.";
     saveScoreButton.disabled = false;
+    scoreForm.hidden = true;
   } else leaderboardStatus.textContent = "Hoogste vijf scores per niveau";
 });
 
@@ -194,9 +197,11 @@ document.querySelectorAll("[data-difficulty]").forEach(button => button.addEvent
 document.getElementById("restart").addEventListener("click", start);
 scoreForm.addEventListener("submit", event => {
   event.preventDefault();
+  if (saveScoreButton.disabled) return;
   const playerName = document.getElementById("playerName").value.trim().replace(/\s+/g, " ");
   if (!playerName || finishedDifficulty === null) return;
   saveScoreButton.disabled = true;
+  scoreForm.hidden = true;
   leaderboardStatus.textContent = "Score opslaan…";
   requestArcade("save", { playerName: Array.from(playerName).slice(0, 20).join(""), score });
 });

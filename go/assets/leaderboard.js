@@ -11,7 +11,7 @@ function leaderboardCategories(rows) {
   const completed = rows.filter(row => learningCountsAsScore(row) && Number(row.correct_count) >= 0);
   const isMath = row => String(row.list_id).startsWith("math:");
   const isTimed = row => /^math:[^:]+:timed60$/.test(String(row.list_id));
-  const word = completed.filter(row => !/^(math|geo|science|reading):/.test(String(row.list_id)) && !/^sport week 1$/i.test(String(row.list_name || "").trim()) && Number(row.total_words) > 0);
+  const word = completed.filter(row => !/^(math|geo|science|reading):/.test(String(row.list_id)) && !/^sport week 1$/i.test(String(row.list_name || "").trim()) && String(row.list_name || "").trim() !== "🚀Test🚀" && Number(row.total_words) > 0);
   const math = completed.filter(row => isMath(row) && !isTimed(row) && Number(row.total_words) > 0);
   const timed = completed.filter(row => isTimed(row) && Number(row.answered_count) > 0);
   const accuracySort = (a, b) => (b.correct_count / b.total_words) - (a.correct_count / a.total_words) || learningElapsedMs(a) - learningElapsedMs(b) || new Date(b.ended_at) - new Date(a.ended_at);

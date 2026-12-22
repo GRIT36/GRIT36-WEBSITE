@@ -40,12 +40,14 @@
     if (event.data.status !== "ok") {
       status.textContent = event.data.message || "Ranglijst niet beschikbaar. Voer de meegeleverde Supabase SQL-update uit.";
       saveButton.disabled = false;
+      form.hidden = false;
       return;
     }
     renderScores(event.data.boards?.["2048"]);
     if (event.data.action === "save") {
       status.textContent = "Score opgeslagen · hoogste vijf scores";
       saveButton.disabled = true;
+      form.hidden = true;
     } else status.textContent = "Hoogste vijf scores";
   });
 
@@ -54,6 +56,7 @@
     finalScore.textContent = "Jouw score: " + currentScore;
     panel.hidden = false;
     form.reset();
+    form.hidden = false;
     saveButton.disabled = false;
     status.textContent = "Ranglijst laden…";
     request("load");
@@ -66,9 +69,11 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (saveButton.disabled) return;
     var playerName = Array.from(nameInput.value.trim().replace(/\s+/g, " ")).slice(0, 20).join("");
     if (!playerName) return;
     saveButton.disabled = true;
+    form.hidden = true;
     status.textContent = "Score opslaan…";
     request("save", { playerName: playerName, score: currentScore });
   });

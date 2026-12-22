@@ -12,7 +12,7 @@ let homeMotionLast=null,homeShakeHit=0,homeShakeCooldown=0;
 function homeMusicMarkup(){return `<div class="home-music" aria-label="Spelletjes en muziek"><div class="home-music-buttons"><button class="btn home-game-launch" id="openSnakeGame" type="button" aria-label="Slangenspel openen" title="Slangenspel">🐍</button><button class="btn home-game-launch" id="open2048Game" type="button" aria-label="2048 openen" title="2048">🔢</button><button class="btn" id="homeMusicPlay" aria-pressed="false">▶️ Music</button><button class="btn" id="homeMusicPause" aria-label="Pauzeren" title="Pauzeren">⏸️</button><button class="btn" id="homeMusicNext" aria-label="Volgend nummer" title="Volgend nummer">⏭️</button></div></div>`}
 function openHomeGame(game){
  if(!homeMusicAllowed())return;
- const settings=game==="snake"?{title:"🐍 Snake",src:"assets/games/snake/index.html?v=1.091"}:{title:"🔢 2048",src:"assets/games/2048/index.html?v=1.091"};
+ const settings=game==="snake"?{title:"🐍 Snake",src:"assets/games/snake/index.html?v=1.092"}:{title:"🔢 2048",src:"assets/games/2048/index.html?v=1.092"};
  document.getElementById("homeGameOverlay")?.remove();
  const overlay=document.createElement("div");overlay.className="home-game-overlay";overlay.id="homeGameOverlay";
  overlay.innerHTML=`<section class="home-game-dialog" role="dialog" aria-modal="true" aria-labelledby="homeGameTitle"><header class="home-game-heading"><strong id="homeGameTitle">${settings.title}</strong><button class="btn home-game-close" id="homeGameClose" type="button">Sluiten ✕</button></header><iframe class="home-game-frame" src="${settings.src}" title="${settings.title}" allow="gamepad"></iframe></section>`;
