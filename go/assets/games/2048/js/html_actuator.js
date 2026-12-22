@@ -26,9 +26,9 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
 
     if (metadata.terminated) {
       if (metadata.over) {
-        self.message(false); // You lose
+        self.message(false, metadata.score); // You lose
       } else if (metadata.won) {
-        self.message(true); // You win!
+        self.message(true, metadata.score); // You win!
       }
     }
 
@@ -124,16 +124,18 @@ HTMLActuator.prototype.updateBestScore = function (bestScore) {
   this.bestContainer.textContent = bestScore;
 };
 
-HTMLActuator.prototype.message = function (won) {
+HTMLActuator.prototype.message = function (won, score) {
   var type    = won ? "game-won" : "game-over";
   var message = won ? "Gewonnen!" : "Einde van het spel!";
 
   this.messageContainer.classList.add(type);
   this.messageContainer.getElementsByTagName("p")[0].textContent = message;
+  if (window.kievit2048ScoreEnd) window.kievit2048ScoreEnd(score);
 };
 
 HTMLActuator.prototype.clearMessage = function () {
   // IE only takes one value to remove at a time.
   this.messageContainer.classList.remove("game-won");
   this.messageContainer.classList.remove("game-over");
+  if (window.kievit2048ScoreClear) window.kievit2048ScoreClear();
 };

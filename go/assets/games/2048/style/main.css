@@ -756,3 +756,7 @@ hr {
     margin-top: 90px !important; }
   .game-message .lower {
     margin-top: 30px !important; } }
+
+.arcade-score-entry{position:relative;z-index:2;max-width:330px;margin:6px auto 0;padding:9px 11px;border-radius:10px;background:#faf8ef;color:#776e65;text-align:left;font-size:12px;line-height:1.35;max-height:45vh;overflow:auto;box-shadow:0 2px 8px #0002}
+.arcade-score-entry[hidden]{display:none}.arcade-final-score{font-size:15px;font-weight:700;margin-bottom:6px}.arcade-score-entry label{display:block;font-size:12px;margin-bottom:4px}.arcade-score-form-row{display:flex;gap:5px}.arcade-score-form-row input{min-width:0;flex:1;padding:6px;border:1px solid #bbada0;border-radius:5px;color:#776e65;background:#fff;font-size:14px}.arcade-score-form-row button{border:0;border-radius:5px;padding:6px 8px;background:#8f7a66;color:#fff;font-weight:700;font-size:12px;cursor:pointer}.arcade-score-entry #arcadeScoreStatus{font-size:11px!important;margin:5px 0!important;height:auto!important;line-height:1.35!important;color:#6b5d50}.arcade-score-entry ol{padding-left:22px;margin:4px 0 0}.arcade-score-entry li{font-size:11px;line-height:1.5}.arcade-score-entry li strong{color:#594a3e}
+@media(max-width:520px){.arcade-score-entry{max-height:38vh;margin-top:3px;padding:7px}.game-message p{margin-top:45px!important}.game-message .lower{margin-top:12px!important}}

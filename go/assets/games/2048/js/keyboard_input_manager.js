@@ -66,6 +66,13 @@ KeyboardInputManager.prototype.listen = function () {
     if (!modifiers && event.which === 82) {
       self.restart.call(self, event);
     }
+
+    // Enter restarts after a game result, except when the player is submitting their name.
+    if (!modifiers && event.key === "Enter" && !event.repeat &&
+        !event.target.closest("button, a, form, input, textarea, select, [contenteditable='true']") &&
+        document.querySelector(".game-message.game-over, .game-message.game-won")) {
+      self.restart.call(self, event);
+    }
   });
 
   // Respond to button presses

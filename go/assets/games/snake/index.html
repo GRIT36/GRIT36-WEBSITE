@@ -7,17 +7,19 @@
   <title>Snake</title>
   <style>
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:#101820;color:#f5f7fa;font:16px/1.4 Arial,sans-serif;padding:14px}
-    main{width:min(100%,390px);text-align:center}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 10px}.heading h1{font-size:clamp(23px,6vw,32px);margin:0}.score{font-weight:700;color:#9be7a4;white-space:nowrap}
+    main{width:min(100%,390px);text-align:center}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 10px}.heading h1{font-size:clamp(23px,6vw,32px);margin:0}.scores{display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#9be7a4;font-weight:700;white-space:nowrap;font-size:14px}.scores b{color:#fff}
     canvas{display:block;width:min(100%,340px);height:auto;aspect-ratio:1;margin:0 auto;border:3px solid #6c8497;border-radius:12px;background:#17232d;touch-action:none}
-    .hint{margin:10px 0 12px;color:#c5d0da;font-size:14px}.controls{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:7px;justify-content:center;touch-action:manipulation}.controls button,.restart{border:1px solid #66809a;border-radius:12px;background:#263b4d;color:white;font-size:23px;font-weight:700;cursor:pointer;touch-action:manipulation}.controls button:active,.restart:active{background:#38607a}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}.restart{font-size:16px;padding:10px 18px;margin-top:12px}.status{min-height:22px;margin:7px 0 0;color:#ffcf74;font-weight:700}
+    .levels{display:flex;justify-content:center;gap:6px;margin:0 auto 10px}.levels button{border:1px solid #66809a;border-radius:10px;background:#1b2b38;color:#dbe5ed;padding:7px 10px;font-weight:700;cursor:pointer}.levels button[aria-pressed="true"]{background:#3a5b70;border-color:#a6d9e8;color:#fff}.hint{margin:10px 0 12px;color:#c5d0da;font-size:14px}.controls{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:7px;justify-content:center;touch-action:manipulation}.controls button,.restart,.save-score{border:1px solid #66809a;border-radius:12px;background:#263b4d;color:white;font-size:23px;font-weight:700;cursor:pointer;touch-action:manipulation}.controls button:active,.restart:active,.save-score:active{background:#38607a}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}.restart{font-size:16px;padding:10px 18px;margin-top:12px}.status{min-height:22px;margin:7px 0 0;color:#ffcf74;font-weight:700}
+    .game-over{margin:12px auto 0;padding:13px;border:1px solid #56748a;border-radius:13px;background:#1b2a36;text-align:left}.game-over h2{margin:0 0 4px;font-size:22px}.final-score{font-size:18px;font-weight:800;color:#9be7a4;margin:4px 0 10px}.save-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.save-form label{grid-column:1/-1;font-size:13px;color:#c5d0da}.save-form input{min-width:0;padding:10px;border:1px solid #7891a3;border-radius:9px;background:#111b23;color:white;font-size:16px}.save-score{font-size:14px;padding:8px 11px}.leaderboard-status{margin:8px 0;color:#ffcf74;font-size:13px}.arcade-leaderboards{display:grid;gap:10px;margin-top:12px}.arcade-board{padding:9px;border-radius:10px;background:#ffffff09}.arcade-board h3{margin:0 0 5px;font-size:15px}.arcade-board ol{padding-left:23px;margin:0}.arcade-board li{padding:3px 0;font-size:13px;color:#dbe5ed}.arcade-board li strong{color:#fff}.game-over[hidden]{display:none}
     @media(max-height:650px){body{padding:7px}.heading{margin-bottom:5px}.hint{margin:5px 0}.controls{grid-template-rows:repeat(2,42px)}.restart{margin-top:7px;padding:8px 16px}}
   </style>
 </head>
 <body>
   <main>
-    <header class="heading"><h1>🐍 Snake</h1><div class="score">Score: <span id="score">0</span></div></header>
+    <header class="heading"><h1>🐍 Snake</h1><div class="scores"><span>Score: <b id="score">0</b></span><span>🏆 Record: <b id="bestScore">—</b></span></div></header>
+    <div class="levels" role="group" aria-label="Moeilijkheid kiezen"><button type="button" data-difficulty="easy" aria-pressed="false">Makkelijk</button><button type="button" data-difficulty="medium" aria-pressed="false">Gemiddeld</button><button type="button" data-difficulty="hard" aria-pressed="true">Moeilijk</button></div>
     <canvas id="canvas" width="320" height="320" aria-label="Snake speelveld"></canvas>
-    <p class="hint">Gebruik de pijltjestoetsen of de knoppen.</p>
+    <p class="hint" id="gameHint">Kies een richting om te beginnen · pijltjestoetsen of knoppen</p>
     <div class="controls" aria-label="Richting kiezen">
       <button class="up" type="button" data-direction="up" aria-label="Omhoog">⬆️</button>
       <button class="left" type="button" data-direction="left" aria-label="Links">⬅️</button>
@@ -25,8 +27,9 @@
       <button class="right" type="button" data-direction="right" aria-label="Rechts">➡️</button>
     </div>
     <p class="status" id="status" aria-live="polite"></p>
-    <button class="restart" id="restart" type="button">Opnieuw starten</button>
+    <section class="game-over" id="gameOver" hidden aria-labelledby="gameOverTitle"><h2 id="gameOverTitle">Game over</h2><p class="final-score" id="finalScore"></p><form class="save-form" id="scoreForm"><label for="playerName">Voer je naam in voor het scorebord</label><input id="playerName" maxlength="20" autocomplete="nickname" required><button class="save-score" id="saveScore" type="submit">Score opslaan</button></form><p class="leaderboard-status" id="leaderboardStatus" role="status">Ranglijst laden…</p><div class="arcade-leaderboards" id="leaderboards"></div><button class="restart" id="restart" type="button">Opnieuw starten</button><p class="hint">Druk op Enter om opnieuw te starten.</p></section>
   </main>
-  <script src="index.js"></script>
+  <script src="index.js?v=1.091"></script>
 </body>
 </html>
+

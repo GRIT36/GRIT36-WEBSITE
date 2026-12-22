@@ -52,7 +52,7 @@ function mathTimedPage(){
 document.addEventListener("visibilitychange",()=>{if(mathRound?.timed&&!state.session?.finished)mathTimedTick()});
 function mathTimedCharts(rows){
  const groups=new Map();
- rows.filter(r=>isTimedMathRecord(r)&&r.status==="completed").sort((a,b)=>new Date(a.started_at)-new Date(b.started_at)).forEach(r=>{const key=JSON.stringify([r.learner,r.list_id]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+ rows.filter(r=>isTimedMathRecord(r)&&learningCountsAsScore(r)).sort((a,b)=>new Date(a.started_at)-new Date(b.started_at)).forEach(r=>{const key=JSON.stringify([r.learner,r.list_id]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
  if(!groups.size)return `<section class="accuracy-panel"><h2>⏱️ Tijdtoets — 1 minuut</h2><p class="meta">Nog geen afgeronde tijdtoetsen.</p></section>`;
  return [...groups.values()].map(group=>{
   const data=group.slice(-60),top=Math.max(5,Math.ceil(Math.max(...data.map(r=>r.answered_count))/5)*5),x=i=>48+(data.length===1?260:i*520/(data.length-1)),y=n=>204-172*n/top;

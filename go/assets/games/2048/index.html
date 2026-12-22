@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>2048</title>
 
-  <link href="style/main.css" rel="stylesheet" type="text/css">
+  <link href="style/main.css?v=1.091" rel="stylesheet" type="text/css">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 </head>
 <body>
@@ -29,6 +29,15 @@
 	        <a class="keep-playing-button">Verder spelen</a>
           <a class="retry-button">Opnieuw proberen</a>
         </div>
+        <section class="arcade-score-entry" id="arcadeScoreEntry" hidden aria-label="Scorebord">
+          <div class="arcade-final-score" id="arcadeFinalScore"></div>
+          <form id="arcadeScoreForm">
+            <label for="arcadePlayerName">Voer je naam in voor het scorebord</label>
+            <div class="arcade-score-form-row"><input id="arcadePlayerName" maxlength="20" autocomplete="nickname" required><button type="submit" id="arcadeSaveScore">Score opslaan</button></div>
+          </form>
+          <p id="arcadeScoreStatus" role="status">Ranglijst laden…</p>
+          <ol id="arcadeScoreList"></ol>
+        </section>
       </div>
 
       <div class="grid-container">
@@ -64,7 +73,7 @@
     </div>
 
     <p class="game-explanation">
-      <strong class="important">Zo speel je:</strong> gebruik de pijltjestoetsen of veeg over het bord. Twee gelijke tegels <strong>schuiven samen tot één getal!</strong>
+      <strong class="important">Zo speel je:</strong> gebruik de pijltjestoetsen of veeg over het bord. Twee gelijke tegels <strong>schuiven samen tot één getal!</strong> Druk na afloop op Enter om opnieuw te beginnen.
     </p>
     <hr>
     <p>
@@ -76,15 +85,17 @@
     </p>
   </div>
 
-  <script src="js/bind_polyfill.js"></script>
-  <script src="js/classlist_polyfill.js"></script>
-  <script src="js/animframe_polyfill.js"></script>
-  <script src="js/keyboard_input_manager.js"></script>
-  <script src="js/html_actuator.js"></script>
-  <script src="js/grid.js"></script>
-  <script src="js/tile.js"></script>
-  <script src="js/local_storage_manager.js"></script>
-  <script src="js/game_manager.js"></script>
-  <script src="js/application.js"></script>
+  <script src="js/bind_polyfill.js?v=1.091"></script>
+  <script src="js/classlist_polyfill.js?v=1.091"></script>
+  <script src="js/animframe_polyfill.js?v=1.091"></script>
+  <script src="js/keyboard_input_manager.js?v=1.091"></script>
+  <script src="js/html_actuator.js?v=1.091"></script>
+  <script src="js/grid.js?v=1.091"></script>
+  <script src="js/tile.js?v=1.091"></script>
+  <script src="js/local_storage_manager.js?v=1.091"></script>
+  <script src="js/game_manager.js?v=1.091"></script>
+  <script src="js/arcade_scores.js?v=1.091"></script>
+  <script src="js/application.js?v=1.091"></script>
 </body>
 </html>
+
