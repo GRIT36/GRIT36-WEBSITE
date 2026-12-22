@@ -9,7 +9,20 @@ const HOME_TRACKS=[
 let homeAudio=null,homeTrack=0,homePlaying=false,homeStarting=false,homeGeneration=0;
 let homeMotionRequested=false,homeMotionListening=false,homeMotionMessage="",homePlayMessage="";
 let homeMotionLast=null,homeShakeHit=0,homeShakeCooldown=0;
-function homeMusicMarkup(){return `<div class="home-music" aria-label="Muziekspeler"><div class="home-music-buttons"><button class="btn" id="homeMusicPlay" aria-pressed="false">▶️ Music</button><button class="btn" id="homeMusicPause" aria-label="Pauzeren" title="Pauzeren">⏸️</button><button class="btn" id="homeMusicNext" aria-label="Volgend nummer" title="Volgend nummer">⏭️</button></div></div>`}
+function homeMusicMarkup(){return `<div class="home-music" aria-label="Spelletjes en muziek"><div class="home-music-buttons"><button class="btn home-game-launch" id="openSnakeGame" type="button" aria-label="Slangenspel openen" title="Slangenspel">🐍</button><button class="btn home-game-launch" id="open2048Game" type="button" aria-label="2048 openen" title="2048">🔢</button><button class="btn" id="homeMusicPlay" aria-pressed="false">▶️ Music</button><button class="btn" id="homeMusicPause" aria-label="Pauzeren" title="Pauzeren">⏸️</button><button class="btn" id="homeMusicNext" aria-label="Volgend nummer" title="Volgend nummer">⏭️</button></div></div>`}
+function openHomeGame(game){
+ if(!homeMusicAllowed())return;
+ const settings=game==="snake"?{title:"🐍 Snake",src:"assets/games/snake/index.html?v=1.087"}:{title:"🔢 2048",src:"assets/games/2048/index.html?v=1.087"};
+ document.getElementById("homeGameOverlay")?.remove();
+ const overlay=document.createElement("div");overlay.className="home-game-overlay";overlay.id="homeGameOverlay";
+ overlay.innerHTML=`<section class="home-game-dialog" role="dialog" aria-modal="true" aria-labelledby="homeGameTitle"><header class="home-game-heading"><strong id="homeGameTitle">${settings.title}</strong><button class="btn home-game-close" id="homeGameClose" type="button">Sluiten ✕</button></header><iframe class="home-game-frame" src="${settings.src}" title="${settings.title}" allow="gamepad"></iframe></section>`;
+ document.body.appendChild(overlay);
+ const close=()=>{overlay.remove();document.getElementById(game==="snake"?"openSnakeGame":"open2048Game")?.focus({preventScroll:true})};
+ document.getElementById("homeGameClose").addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close()});
+ overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();close()}});
+ document.getElementById("homeGameClose").focus({preventScroll:true})
+}
 function homeMusicUpdate(){
  const button=document.getElementById("homeMusicPlay");if(!button)return;
  button.setAttribute("aria-pressed",String(homePlaying));button.setAttribute("aria-busy",String(homeStarting));
@@ -57,6 +70,8 @@ function homeMotionHandler(event){
 }
 function homeMusicHandlers(){
  if(!homeMusicAllowed()){if(homePlaying||homeStarting)homeMusicPause();return}
+ document.getElementById("openSnakeGame")?.addEventListener("click",()=>openHomeGame("snake"));
+ document.getElementById("open2048Game")?.addEventListener("click",()=>openHomeGame("2048"));
  document.getElementById("homeMusicPlay")?.addEventListener("click",()=>{if(!homePlaying&&!homeStarting)homeMusicPlay();homeMotionEnable()});
  document.getElementById("homeMusicPause")?.addEventListener("click",homeMusicPause);
  document.getElementById("homeMusicNext")?.addEventListener("click",()=>{homeMusicNext();homeMotionEnable()});homeMusicUpdate()

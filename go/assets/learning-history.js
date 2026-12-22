@@ -54,6 +54,7 @@ function finalizeLearningRecord(completed=false){
  if(!learningTracker)return;
  updateLearningClock();const record=learningSnapshot(completed);learningTracker=null;learningClockEligible=false;
  lastRecordId=record.id;mergePendingHistory();historyPending=historyPending.filter(x=>x.id!==record.id);historyPending.push(record);
+ if(typeof invalidateLeaderboardData==="function")invalidateLeaderboardData();
  // Persist queue before removing the recoverable draft.
  if(writeHistoryStorage(HISTORY_QUEUE_KEY,historyPending)){try{sessionStorage.removeItem(HISTORY_DRAFT_KEY)}catch(e){}}
  syncLearningRecords()

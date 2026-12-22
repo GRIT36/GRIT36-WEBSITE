@@ -87,34 +87,36 @@ body{background-color:#2C1946;background-image:radial-gradient(ellipse at 12% 5%
 @media(prefers-reduced-motion:reduce){.summary-radiance::before{animation:none}.summary-fireworks .firework{animation:none;transform:scale(.55);opacity:.6}}
 .word-picture-wrap{display:block;max-width:100%;min-width:0}.image-credit{display:block;margin:3px auto 0;max-width:100%;font-size:9px;line-height:1.25;color:#D2C0E5;overflow-wrap:anywhere}.image-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.word-thumbnail+.image-credit{max-width:88px;font-size:8px}
 </style>
-<link rel="stylesheet" href="assets/learning-history.css?v=1.086">
-<link rel="stylesheet" href="assets/automatiseren.css?v=1.086">
-<link rel="stylesheet" href="assets/feedback-motion.css?v=1.086">
+<link rel="stylesheet" href="assets/learning-history.css?v=1.088">
+<link rel="stylesheet" href="assets/automatiseren.css?v=1.088">
+<link rel="stylesheet" href="assets/feedback-motion.css?v=1.088">
 </head>
 <body><div class="app" id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/learning-history.js?v=1.086"></script>
-<link rel="stylesheet" href="assets/learning-insights.css?v=1.086">
-<script src="assets/learning-insights.js?v=1.086"></script>
-<script src="assets/history-delete.js?v=1.086"></script>
-<script src="assets/answer-ribbon.js?v=1.086"></script>
-<link rel="stylesheet" href="assets/answer-ribbon.css?v=1.086">
-<script src="assets/automatiseren.js?v=1.086"></script>
-<script src="assets/math-timed.js?v=1.086"></script>
-<script src="assets/home-music.js?v=1.086"></script>
-<script src="assets/reading-data.js?v=1.086"></script>
-<script src="assets/reading-recording.js?v=1.086"></script>
-<script src="assets/reading-felix.js?v=1.086"></script>
-<script src="assets/reading.js?v=1.086"></script>
-<script src="assets/reading-full.js?v=1.086"></script>
-<link rel="stylesheet" href="assets/reading.css?v=1.086">
-<link rel="stylesheet" href="assets/home-music.css?v=1.086">
-<link rel="stylesheet" href="assets/meander.css?v=1.086">
-<script src="assets/meander.js?v=1.086"></script>
-<script src="assets/naut.js?v=1.086"></script>
+<script src="assets/learning-history.js?v=1.088"></script>
+<link rel="stylesheet" href="assets/learning-insights.css?v=1.088">
+<script src="assets/learning-insights.js?v=1.088"></script>
+<script src="assets/history-delete.js?v=1.088"></script>
+<script src="assets/answer-ribbon.js?v=1.088"></script>
+<link rel="stylesheet" href="assets/answer-ribbon.css?v=1.088">
+<script src="assets/automatiseren.js?v=1.088"></script>
+<script src="assets/math-timed.js?v=1.088"></script>
+<script src="assets/home-music.js?v=1.088"></script>
+<script src="assets/leaderboard.js?v=1.088"></script>
+<script src="assets/reading-data.js?v=1.088"></script>
+<script src="assets/reading-recording.js?v=1.088"></script>
+<script src="assets/reading-felix.js?v=1.088"></script>
+<script src="assets/reading.js?v=1.088"></script>
+<script src="assets/reading-full.js?v=1.088"></script>
+<link rel="stylesheet" href="assets/reading.css?v=1.088">
+<link rel="stylesheet" href="assets/home-music.css?v=1.088">
+<link rel="stylesheet" href="assets/leaderboard.css?v=1.088">
+<link rel="stylesheet" href="assets/meander.css?v=1.088">
+<script src="assets/meander.js?v=1.088"></script>
+<script src="assets/naut.js?v=1.088"></script>
 <script>
 const STORAGE_KEY="wordCornerData_v2";
-const APP_VERSION="V1.086";
+const APP_VERSION="V1.088";
 const SUPABASE_URL="https://cnhgylfzfrhvxmgrvddm.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_pL3j2Udqqmw-AqhWVTvWtA_7_D-zJOi";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -340,6 +342,7 @@ ${(state.filter==="Alle"?["Felix","Max"]:[state.filter==="Oudste"?"Felix":"Max"]
  ${["Alle","Oudste"].includes(state.filter)?`<button class="math-entry geo-entry" id="openGeo"><span><strong>🌍 Meander - Verschillen in landschap</strong><small>Felix Groep 6 · 10 vragen</small></span><span aria-hidden="true">›</span></button>`:""}
  ${["Alle","Oudste"].includes(state.filter)?`<button class="math-entry" id="openReadingFelix"><span><strong>📖 Hardop lezen · Snelle Sam</strong><small>Felix Groep 6 · 2 hoofdstukken · A / B / C</small></span><span aria-hidden="true">›</span></button>`:""}
  ${["Alle","Jongste"].includes(state.filter)?`<button class="math-entry" id="openReading"><span><strong>📖 Hardop lezen</strong><small>Max Groep 4 · Les 8–11 · A / B</small></span><span aria-hidden="true">›</span></button>`:""}
+ ${leaderboardPanel()}
  <div class="history-entry"><button class="btn" id="openHistory">📊 Leerhistorie</button></div>
  <button class="fab" id="newList">＋ Nieuwe woordenlijst</button>`
 }
@@ -443,6 +446,7 @@ document.addEventListener("keydown",event=>{
 function handlers(){
  readingHandlers();
  homeMusicHandlers();
+ leaderboardHandlers();
  const feedbackSession=state.view==="study"?shownSession():state.session;
  document.querySelectorAll('.feedback-gif').forEach(img=>{if(feedbackSession?.feedbackAt!==undefined)img.style.animationDelay=`-${Math.max(0,performance.now()-feedbackSession.feedbackAt)}ms`});
  historySummaryShortcut();historyHandlers();
@@ -498,3 +502,5 @@ render();loadCloudLists();initializeLearningHistory();
 </script>
 </body>
 </html>
+
+

@@ -24,7 +24,7 @@ async function openHistoryDeletion(id){
   try{
    const {data,error}=await db.rpc('confirm_history_deletion',{p_challenge_id:challenge,p_answer:answer});if(error)throw error;
    if(data?.status==='deleted'&&data.record_id===id){
-    historyRows=historyRows.filter(r=>r.id!==id);historyPending=historyPending.filter(r=>r.id!==id);writeHistoryStorage(HISTORY_QUEUE_KEY,historyPending);
+    historyRows=historyRows.filter(r=>r.id!==id);historyPending=historyPending.filter(r=>r.id!==id);writeHistoryStorage(HISTORY_QUEUE_KEY,historyPending);if(typeof invalidateLeaderboardData==="function")invalidateLeaderboardData();
     closeHistoryDeletion();if(state.view==='history'){render();loadLearningHistory()}return;
    }
    if(data?.status==='expired'){challenge=null;status.textContent='Verificatie verlopen. Sluit dit venster en probeer opnieuw.'}
