@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /blog/post
+Disallow: /blog/private

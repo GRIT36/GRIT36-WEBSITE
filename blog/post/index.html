@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write a post — GRIT36</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#f5f4ed">
+  <link rel="icon" href="/grit36-assets/logo.png"><link rel="stylesheet" href="/blog/blog.css?v=1.0">
+  <script src="/blog/config.js?v=1.0"></script><script src="/blog/blog-common.js?v=1.0" defer></script><script src="/blog/blog-post.js?v=1.0" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a><header class="topbar"><a class="wordmark" href="/">GRIT36</a><nav aria-label="Blog navigation"><a href="/blog/">Public feed</a><a href="/blog/private/">Private archive</a></nav></header>
+  <main id="main" class="page-shell narrow-shell"><p class="eyebrow">A SMALL SPACE TO THINK</p><h1>Write a post.</h1><p class="lead">A title is optional. Choose whether this note belongs in the public feed or in your private archive.</p>
+    <form id="postForm" class="editor-form">
+      <label for="postTitle">Title <span class="optional">optional</span></label><input id="postTitle" name="title" type="text" maxlength="250" autocomplete="off">
+      <label for="publishedAt">Date and time</label><input id="publishedAt" name="published_at" type="datetime-local" required>
+      <label for="postCategory">Category</label><input id="postCategory" name="category" type="text" maxlength="80" placeholder="Frontier thinking, daily reflection, notes…">
+      <fieldset class="visibility-field"><legend>Visibility</legend><label class="radio-choice"><input type="radio" name="is_public" value="true" checked> Public — appears in the feed</label><label class="radio-choice"><input type="radio" name="is_public" value="false"> Private — only visible after unlocking</label></fieldset>
+      <label for="postContent">Post</label><textarea id="postContent" name="content" rows="15" maxlength="120000" required placeholder="Write naturally. New lines and paragraphs are kept."></textarea>
+      <label for="adminPin">4-digit PIN</label><input id="adminPin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4}" minlength="4" maxlength="4" required>
+      <p class="form-hint">The PIN is checked by the server and is never stored in this page.</p><button id="publishButton" class="button" type="submit">Publish post</button><p id="postStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main><footer class="site-footer"><a href="/blog/">← Back to the public feed</a><span>GRIT36</span></footer>
+</body></html>
