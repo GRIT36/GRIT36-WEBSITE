@@ -6,7 +6,7 @@
   function display() {
     const q = search.value.trim().toLocaleLowerCase(), selected = category.value;
     const result = allPosts.filter(post => (!selected || post.category === selected) && (!q || `${post.title || ""}\n${post.category || ""}\n${post.content}`.toLocaleLowerCase().includes(q)));
-    Blog.renderPosts(feed, result); Blog.setStatus(status, `${result.length} of ${allPosts.length} posts shown.`);
+    Blog.renderPosts(feed, result, true); Blog.setStatus(status, `${result.length} of ${allPosts.length} posts shown.`);
   }
   async function loadAll(token) {
     const posts = []; const pageSize = 100; let offset = 0;
