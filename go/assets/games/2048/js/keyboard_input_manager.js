@@ -51,6 +51,8 @@ KeyboardInputManager.prototype.listen = function () {
 
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
+    // Let names, text fields and focused controls receive their normal keys.
+    if (event.isComposing || event.target.closest("input, textarea, select, [contenteditable], [role='textbox']")) return;
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];
@@ -85,6 +87,7 @@ KeyboardInputManager.prototype.listen = function () {
   var gameContainer = document.getElementsByClassName("game-container")[0];
 
   gameContainer.addEventListener(this.eventTouchstart, function (event) {
+    if (event.target.closest("input, textarea, select, button, form, [contenteditable]")) return;
     if ((!window.navigator.msPointerEnabled && event.touches.length > 1) ||
         event.targetTouches.length > 1) {
       return; // Ignore if touching with more than 1 finger
@@ -102,10 +105,12 @@ KeyboardInputManager.prototype.listen = function () {
   });
 
   gameContainer.addEventListener(this.eventTouchmove, function (event) {
+    if (event.target.closest("input, textarea, select, button, form, [contenteditable]")) return;
     event.preventDefault();
   });
 
   gameContainer.addEventListener(this.eventTouchend, function (event) {
+    if (event.target.closest("input, textarea, select, button, form, [contenteditable]")) return;
     if ((!window.navigator.msPointerEnabled && event.touches.length > 0) ||
         event.targetTouches.length > 0) {
       return; // Ignore if still touching with one or more fingers

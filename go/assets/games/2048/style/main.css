@@ -760,3 +760,40 @@ hr {
 .arcade-score-entry{position:relative;z-index:2;max-width:330px;margin:6px auto 0;padding:9px 11px;border-radius:10px;background:#faf8ef;color:#776e65;text-align:left;font-size:12px;line-height:1.35;max-height:45vh;overflow:auto;box-shadow:0 2px 8px #0002}
 .arcade-score-entry[hidden]{display:none}.arcade-final-score{font-size:15px;font-weight:700;margin-bottom:6px}.arcade-score-entry label{display:block;font-size:12px;margin-bottom:4px}.arcade-score-form-row{display:flex;gap:5px}.arcade-score-form-row input{min-width:0;flex:1;padding:6px;border:1px solid #bbada0;border-radius:5px;color:#776e65;background:#fff;font-size:14px}.arcade-score-form-row button{border:0;border-radius:5px;padding:6px 8px;background:#8f7a66;color:#fff;font-weight:700;font-size:12px;cursor:pointer}.arcade-score-entry #arcadeScoreStatus{font-size:11px!important;margin:5px 0!important;height:auto!important;line-height:1.35!important;color:#6b5d50}.arcade-score-entry ol{padding-left:22px;margin:4px 0 0}.arcade-score-entry li{font-size:11px;line-height:1.5}.arcade-score-entry li strong{color:#594a3e}
 @media(max-width:520px){.arcade-score-entry{max-height:38vh;margin-top:3px;padding:7px}.game-message p{margin-top:45px!important}.game-message .lower{margin-top:12px!important}}
+
+/* Compact layout for both the standalone game and the home dialog. */
+html,body{margin:0;padding:0;min-height:0}
+body{padding:10px 12px;font-size:16px}
+.container{width:min(500px,100%);margin:0 auto}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+h1.title{float:none;font-size:clamp(30px,8vw,52px);line-height:1;margin:0}
+.scores-container{float:none;display:flex;gap:5px}
+.score-container,.best-container{margin:0;padding:12px 9px 3px;min-width:42px;height:auto;line-height:1.2;font-size:clamp(15px,4vw,22px);border-radius:4px}
+.score-container:after,.best-container:after{top:3px;font-size:9px;line-height:10px}
+.game-container{--gap:clamp(6px,2vw,15px);width:100%;height:auto;aspect-ratio:1;margin:0;padding:var(--gap);box-sizing:border-box;overflow:hidden}
+.grid-container,.tile-container{position:absolute;inset:var(--gap);width:auto;height:auto}
+.grid-container{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.grid-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin:0}
+.grid-row:after{display:none}
+.grid-cell{width:auto;height:auto;margin:0;float:none}
+.tile,.tile .tile-inner{width:calc((100% - 3 * var(--gap))/4);height:calc((100% - 3 * var(--gap))/4);line-height:normal}
+.tile{position:absolute}
+.tile .tile-inner{width:100%;height:100%;display:grid;place-items:center;font-size:clamp(19px,6vw,48px)}
+.tile.tile-position-1-1{--col:0;--row:0}.tile.tile-position-2-1{--col:1;--row:0}.tile.tile-position-3-1{--col:2;--row:0}.tile.tile-position-4-1{--col:3;--row:0}
+.tile.tile-position-1-2{--col:0;--row:1}.tile.tile-position-2-2{--col:1;--row:1}.tile.tile-position-3-2{--col:2;--row:1}.tile.tile-position-4-2{--col:3;--row:1}
+.tile.tile-position-1-3{--col:0;--row:2}.tile.tile-position-2-3{--col:1;--row:2}.tile.tile-position-3-3{--col:2;--row:2}.tile.tile-position-4-3{--col:3;--row:2}
+.tile.tile-position-1-4{--col:0;--row:3}.tile.tile-position-2-4{--col:1;--row:3}.tile.tile-position-3-4{--col:2;--row:3}.tile.tile-position-4-4{--col:3;--row:3}
+.tile[class*='tile-position-']{transform:translate(calc(var(--col) * (100% + var(--gap))),calc(var(--row) * (100% + var(--gap))))}
+.game-container .game-message{overflow:auto;touch-action:pan-y;user-select:text;background:#eee4dafa;padding:10px;box-sizing:border-box}
+.game-container .game-message p{margin:8px 0;height:auto;font-size:clamp(22px,6vw,36px);line-height:1.15}
+.game-container .game-message .lower{margin:6px 0}
+.game-container .game-message a{height:auto;line-height:1.3;padding:8px 12px;margin:2px;font-size:14px}
+.above-game{display:flex;align-items:center;gap:10px;margin:9px 0 0}
+.above-game:after{display:none}
+.restart-button{float:none;width:auto;height:auto;line-height:1.3;padding:8px 14px;white-space:nowrap;margin:0}
+.game-intro{float:none;width:auto;line-height:1.35;margin:0;font-size:13px}
+.game-explanation{margin:10px 0 5px;font-size:13px;line-height:1.4}
+hr{margin:8px 0;border-bottom:1px solid #d8d4d0}
+body> .container>p:not(.game-explanation){font-size:12px;line-height:1.4;margin:5px 0}
+.container .license-note{font-size:10px;line-height:1.3;color:#766f65;margin:4px 0}
+@media(max-width:520px){body{padding:6px 8px}.container{width:100%}.above-game{gap:7px}.game-intro{font-size:12px}.restart-button{padding:7px 10px}.game-container .game-message p{margin:4px 0!important;height:auto!important;line-height:1.15!important}.game-container .game-message .lower{margin:5px 0!important}}

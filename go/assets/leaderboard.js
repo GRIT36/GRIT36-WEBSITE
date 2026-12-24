@@ -2,13 +2,37 @@ let leaderboardRows = null;
 let leaderboardLoading = false;
 let leaderboardError = false;
 let leaderboardRequest = null;
+let leaderboardWeek = null;
+
+// Calendar weeks run from Monday 00:00 in the Netherlands, including DST changes.
+function leaderboardWeekStart(value = new Date()) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const part = type => Number(parts.find(item => item.type === type).value);
+  const day = new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
+  day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+  return day.toISOString().slice(0, 10);
+}
+function leaderboardPreviousWeek() {
+  const current = new Date(leaderboardWeekStart() + "T00:00:00Z");
+  current.setUTCDate(current.getUTCDate() - 7);
+  return current.toISOString().slice(0, 10);
+}
+function leaderboardWeekLabel() {
+  const first = new Date(leaderboardPreviousWeek() + "T12:00:00Z");
+  const last = new Date(first); last.setUTCDate(last.getUTCDate() + 6);
+  const format = date => date.toLocaleDateString("nl-NL", { timeZone: "UTC", day: "numeric", month: "short" });
+  return `${format(first)} – ${format(last)}`;
+}
 
 function leaderboardDate(value) {
   return value ? new Date(value).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 }
 
 function leaderboardCategories(rows) {
-  const completed = rows.filter(row => learningCountsAsScore(row) && Number(row.correct_count) >= 0);
+  const week = leaderboardPreviousWeek();
+  const completed = rows.filter(row => leaderboardWeekStart(row.ended_at || row.started_at) === week && learningCountsAsScore(row) && Number(row.correct_count) >= 0);
   const isMath = row => String(row.list_id).startsWith("math:");
   const isTimed = row => /^math:[^:]+:timed60$/.test(String(row.list_id));
   const word = completed.filter(row => !/^(math|geo|science|reading):/.test(String(row.list_id)) && !/^sport week 1$/i.test(String(row.list_name || "").trim()) && String(row.list_name || "").trim() !== "🚀Test🚀" && Number(row.total_words) > 0);
@@ -30,10 +54,12 @@ function leaderboardContent() {
 }
 
 function leaderboardPanel() {
-  return `<section class="leaderboard-panel" aria-labelledby="leaderboardTitle"><div class="leaderboard-heading"><div><h2 id="leaderboardTitle">🏆 Ranglijst</h2><p class="leaderboard-detail">De drie hoogste afgeronde scores</p></div><button class="btn" id="refreshLeaderboard" type="button" ${leaderboardLoading ? "disabled" : ""}>↻ Vernieuwen</button></div><div id="leaderboardContent" aria-live="polite">${leaderboardContent()}</div></section>`;
+  return `<section class="leaderboard-panel" aria-labelledby="leaderboardTitle"><div class="leaderboard-heading"><div><h2 id="leaderboardTitle">🏆 Ranglijst</h2><p class="leaderboard-detail">Vorige week · ${leaderboardWeekLabel()}</p></div><button class="btn" id="refreshLeaderboard" type="button" ${leaderboardLoading ? "disabled" : ""}>↻ Vernieuwen</button></div><div id="leaderboardContent" aria-live="polite">${leaderboardContent()}</div><p class="leaderboard-rule">Elke maandag om 00.00 uur Nederlandse tijd wisselt de ranglijst naar de afgelopen week. Alleen afgeronde rondes van minimaal 5 seconden tellen mee. 🚀Test🚀 en Sport Week 1 tellen niet mee bij Leren.</p></section>`;
 }
 
 async function loadLeaderboards(force = false) {
+  const week = leaderboardPreviousWeek();
+  if (leaderboardWeek !== week) { leaderboardRows = null; leaderboardWeek = week; }
   if (leaderboardRequest || (leaderboardRows && !force)) return leaderboardRequest;
   leaderboardLoading = true;
   leaderboardError = false;
@@ -42,9 +68,11 @@ async function loadLeaderboards(force = false) {
     try {
       const rows = [];
       for (let offset = 0; ; offset += 500) {
+        const earliest = new Date(week + "T00:00:00Z");
+        earliest.setUTCDate(earliest.getUTCDate() - 1);
         const { data, error } = await db.from("learning_sessions")
           .select("id,learner,list_id,list_name,mode,started_at,ended_at,total_words,answered_count,correct_count,status")
-          .eq("mode", "mc").eq("status", "completed")
+          .eq("mode", "mc").eq("status", "completed").gte("ended_at", earliest.toISOString())
           .order("ended_at", { ascending: false }).range(offset, offset + 499);
         if (error) throw error;
         rows.push(...data);
@@ -83,3 +111,12 @@ function invalidateLeaderboardData() {
   leaderboardRows = null;
   leaderboardError = false;
 }
+function checkLeaderboardWeek() {
+  if (leaderboardWeek && leaderboardWeek !== leaderboardPreviousWeek()) {
+    leaderboardRows = null;
+    leaderboardError = false;
+    if (document.getElementById("leaderboardContent")) { render(); }
+  }
+}
+setInterval(checkLeaderboardWeek, 60000);
+document.addEventListener("visibilitychange", checkLeaderboardWeek);

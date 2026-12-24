@@ -12,6 +12,27 @@
     .levels{display:flex;justify-content:center;gap:6px;margin:0 auto 10px}.levels button{border:1px solid #66809a;border-radius:10px;background:#1b2b38;color:#dbe5ed;padding:7px 10px;font-weight:700;cursor:pointer}.levels button[aria-pressed="true"]{background:#3a5b70;border-color:#a6d9e8;color:#fff}.hint{margin:10px 0 12px;color:#c5d0da;font-size:14px}.controls{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:7px;justify-content:center;touch-action:manipulation}.controls button,.restart,.save-score{border:1px solid #66809a;border-radius:12px;background:#263b4d;color:white;font-size:23px;font-weight:700;cursor:pointer;touch-action:manipulation}.controls button:active,.restart:active,.save-score:active{background:#38607a}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}.restart{font-size:16px;padding:10px 18px;margin-top:12px}.status{min-height:22px;margin:7px 0 0;color:#ffcf74;font-weight:700}
     .game-over{margin:12px auto 0;padding:13px;border:1px solid #56748a;border-radius:13px;background:#1b2a36;text-align:left}.game-over h2{margin:0 0 4px;font-size:22px}.final-score{font-size:18px;font-weight:800;color:#9be7a4;margin:4px 0 10px}.save-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.save-form label{grid-column:1/-1;font-size:13px;color:#c5d0da}.save-form input{min-width:0;padding:10px;border:1px solid #7891a3;border-radius:9px;background:#111b23;color:white;font-size:16px}.save-score{font-size:14px;padding:8px 11px}.leaderboard-status{margin:8px 0;color:#ffcf74;font-size:13px}.arcade-leaderboards{display:grid;gap:10px;margin-top:12px}.arcade-board{padding:9px;border-radius:10px;background:#ffffff09}.arcade-board h3{margin:0 0 5px;font-size:15px}.arcade-board ol{padding-left:23px;margin:0}.arcade-board li{padding:3px 0;font-size:13px;color:#dbe5ed}.arcade-board li strong{color:#fff}.game-over[hidden]{display:none}
     @media(max-height:650px){body{padding:7px}.heading{margin-bottom:5px}.hint{margin:5px 0}.controls{grid-template-rows:repeat(2,42px)}.restart{margin-top:7px;padding:8px 16px}}
+    /* Keep the board and touch controls together on small screens. */
+    @media(max-width:520px){
+      body{min-height:0;padding:5px 8px}
+      main{width:min(100%,390px)}
+      .heading{margin-bottom:5px}
+      .heading h1{font-size:24px;line-height:1.15}
+      .scores{flex-direction:row;align-items:center;gap:7px;font-size:11px}
+      .levels{margin-bottom:6px;gap:5px}
+      .levels button{padding:5px 9px;font-size:13px;border-radius:8px}
+      canvas{width:min(100%,340px,calc(100dvh - 205px));border-radius:9px}
+      .hint{font-size:12px;line-height:1.25;margin:5px 0}
+      .controls{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,42px);gap:5px}
+      .controls button{font-size:20px;border-radius:9px}
+      .status{min-height:0;margin:3px 0 0;font-size:12px}
+      .game-over{margin-top:6px;padding:9px}
+    }
+    @media(max-width:520px) and (max-height:500px){
+      canvas{width:min(100%,280px,calc(100dvh - 166px))}
+      .controls{grid-template-rows:repeat(2,34px)}
+      .hint{font-size:11px}
+    }
   </style>
 </head>
 <body>
@@ -29,7 +50,8 @@
     <p class="status" id="status" aria-live="polite"></p>
     <section class="game-over" id="gameOver" hidden aria-labelledby="gameOverTitle"><h2 id="gameOverTitle">Game over</h2><p class="final-score" id="finalScore"></p><form class="save-form" id="scoreForm"><label for="playerName">Voer je naam in voor het scorebord</label><input id="playerName" maxlength="20" autocomplete="nickname" required><button class="save-score" id="saveScore" type="submit">Score opslaan</button></form><p class="leaderboard-status" id="leaderboardStatus" role="status">Ranglijst laden…</p><div class="arcade-leaderboards" id="leaderboards"></div><button class="restart" id="restart" type="button">Opnieuw starten</button><p class="hint">Druk op Enter om opnieuw te starten.</p></section>
   </main>
-  <script src="index.js?v=1.092"></script>
+  <script src="index.js?v=1.094"></script>
 </body>
 </html>
+
 
