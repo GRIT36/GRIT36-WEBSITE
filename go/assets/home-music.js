@@ -12,7 +12,7 @@ let homeMotionLast=null,homeShakeHit=0,homeShakeCooldown=0;
 function homeMusicMarkup(){return `<div class="home-music" aria-label="Spelletjes en muziek"><div class="home-music-buttons"><button class="btn home-game-launch" id="openSnakeGame" type="button" aria-label="Slangenspel openen" title="Slangenspel">🐍</button><button class="btn home-game-launch" id="open2048Game" type="button" aria-label="2048 openen" title="2048">🔢</button><button class="btn" id="homeMusicPlay" aria-pressed="false">▶️ Music</button><button class="btn" id="homeMusicPause" aria-label="Pauzeren" title="Pauzeren">⏸️</button><button class="btn" id="homeMusicNext" aria-label="Volgend nummer" title="Volgend nummer">⏭️</button></div></div>`}
 function openHomeGame(game){
  if(!homeMusicAllowed())return;
- const settings=game==="snake"?{title:"🐍 Snake",src:"assets/games/snake/index.html?v=1.094"}:{title:"🔢 2048",src:"assets/games/2048/index.html?v=1.094"};
+ const settings=game==="snake"?{title:"🐍 Snake",src:"assets/games/snake/index.html?v=1.095"}:{title:"🔢 2048",src:"assets/games/2048/index.html?v=1.095"};
  document.getElementById("homeGameOverlay")?.remove();
  const overlay=document.createElement("div");overlay.className="home-game-overlay";overlay.id="homeGameOverlay";
  overlay.innerHTML=`<section class="home-game-dialog" role="dialog" aria-modal="true" aria-labelledby="homeGameTitle"><header class="home-game-heading"><strong id="homeGameTitle">${settings.title}</strong><button class="btn home-game-close" id="homeGameClose" type="button">Sluiten ✕</button></header><iframe class="home-game-frame" src="${settings.src}" title="${settings.title}" allow="gamepad"></iframe></section>`;
@@ -79,7 +79,7 @@ function homeMusicHandlers(){
 async function homeArcadeBoards(game){
  const allowed=game==="snake"?["easy","medium","hard"]:[null];
  const results=await Promise.all(allowed.map(async difficulty=>{
-  let query=db.from("arcade_scores").select("player_name,game,difficulty,score,created_at").eq("game",game).order("score",{ascending:false}).order("created_at",{ascending:true}).limit(5);
+  let query=db.from("arcade_scores").select("player_name,game,difficulty,score,moves,created_at").eq("game",game).order("score",{ascending:false}).order("created_at",{ascending:true}).limit(5);
   query=difficulty?query.eq("difficulty",difficulty):query.is("difficulty",null);
   const {data,error}=await query;if(error)throw error;
   return [difficulty||"2048",data||[]]
@@ -90,7 +90,7 @@ window.addEventListener("message",async event=>{
  if(event.origin!==location.origin||event.data?.channel!=="kievit-arcade")return;
  const frame=document.querySelector("#homeGameOverlay .home-game-frame");
  if(!frame||event.source!==frame.contentWindow)return;
- const {action,game,difficulty,requestId,playerName,score}=event.data;
+ const {action,game,difficulty,requestId,playerName,score,moves}=event.data;
  if(!["snake","2048"].includes(game)||!["load","save"].includes(action))return;
  const reply=payload=>event.source.postMessage({channel:"kievit-arcade",action,requestId,...payload},location.origin);
  try{
@@ -98,7 +98,10 @@ window.addEventListener("message",async event=>{
    const name=String(playerName||"").trim().replace(/\s+/g," ");
    const validDifficulty=game==="snake"?["easy","medium","hard"].includes(difficulty):difficulty===null||difficulty===undefined;
    if(!name||Array.from(name).length>20||!Number.isSafeInteger(score)||score<0||!validDifficulty){reply({status:"error",message:"Controleer je naam en score en probeer opnieuw."});return}
-   const {error}=await db.from("arcade_scores").insert({game,difficulty:game==="snake"?difficulty:null,player_name:name,score});
+   if(game==="2048" && moves!==null && moves!==undefined && (!Number.isSafeInteger(moves)||moves<0||moves>10000000)){reply({status:"error",message:"Controleer het aantal stappen."});return}
+   const record={game,difficulty:game==="snake"?difficulty:null,player_name:name,score};
+   if(game==="2048" && Number.isSafeInteger(moves)) record.moves=moves;
+   const {error}=await db.from("arcade_scores").insert(record);
    if(error)throw error
   }
   reply({status:"ok",boards:await homeArcadeBoards(game)})

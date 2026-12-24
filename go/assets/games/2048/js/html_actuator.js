@@ -23,12 +23,14 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
 
     self.updateScore(metadata.score);
     self.updateBestScore(metadata.bestScore);
+    var moves = document.getElementById("moveCount");
+    if (moves) moves.textContent = metadata.moves === null ? "—" : metadata.moves;
 
     if (metadata.terminated) {
       if (metadata.over) {
-        self.message(false, metadata.score); // You lose
+        self.message(false, metadata.score, metadata.moves); // You lose
       } else if (metadata.won) {
-        self.message(true, metadata.score); // You win!
+        self.message(true, metadata.score, metadata.moves); // You win!
       }
     }
 
@@ -124,13 +126,13 @@ HTMLActuator.prototype.updateBestScore = function (bestScore) {
   this.bestContainer.textContent = bestScore;
 };
 
-HTMLActuator.prototype.message = function (won, score) {
+HTMLActuator.prototype.message = function (won, score, moves) {
   var type    = won ? "game-won" : "game-over";
   var message = won ? "Gewonnen!" : "Einde van het spel!";
 
   this.messageContainer.classList.add(type);
   this.messageContainer.getElementsByTagName("p")[0].textContent = message;
-  if (window.kievit2048ScoreEnd) window.kievit2048ScoreEnd(score);
+  if (window.kievit2048ScoreEnd) window.kievit2048ScoreEnd(score, moves);
 };
 
 HTMLActuator.prototype.clearMessage = function () {

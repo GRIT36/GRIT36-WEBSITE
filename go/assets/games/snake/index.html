@@ -33,11 +33,12 @@
       .controls{grid-template-rows:repeat(2,34px)}
       .hint{font-size:11px}
     }
+    #arcadeBest{border:1px solid #66809a;border-radius:6px;background:#263b4d;color:white;padding:3px 7px;cursor:pointer}.arcade-best-dialog{border:1px solid #66809a;border-radius:12px;background:#1b2a36;color:#fff;width:min(90%,350px);padding:16px;text-align:left;font:15px/1.4 Arial,sans-serif}.arcade-best-dialog::backdrop{background:#0008}.arcade-best-dialog header{display:flex;justify-content:space-between;align-items:center}.arcade-best-dialog button{cursor:pointer}.arcade-best-dialog li{margin:8px 0}
   </style>
 </head>
 <body>
   <main>
-    <header class="heading"><h1>🐍 Snake</h1><div class="scores"><span>Score: <b id="score">0</b></span><span>🏆 Record: <b id="bestScore">—</b></span></div></header>
+    <header class="heading"><h1>🐍 Snake</h1><div class="scores"><span>Score: <b id="score">0</b></span><button type="button" id="arcadeBest" aria-haspopup="dialog">🏆 Best: <b id="bestScore">—</b></button></div></header>
     <div class="levels" role="group" aria-label="Moeilijkheid kiezen"><button type="button" data-difficulty="easy" aria-pressed="false">Makkelijk</button><button type="button" data-difficulty="medium" aria-pressed="false">Gemiddeld</button><button type="button" data-difficulty="hard" aria-pressed="true">Moeilijk</button></div>
     <canvas id="canvas" width="320" height="320" aria-label="Snake speelveld"></canvas>
     <p class="hint" id="gameHint">Kies een richting om te beginnen · pijltjestoetsen of knoppen</p>
@@ -50,7 +51,9 @@
     <p class="status" id="status" aria-live="polite"></p>
     <section class="game-over" id="gameOver" hidden aria-labelledby="gameOverTitle"><h2 id="gameOverTitle">Game over</h2><p class="final-score" id="finalScore"></p><form class="save-form" id="scoreForm"><label for="playerName">Voer je naam in voor het scorebord</label><input id="playerName" maxlength="20" autocomplete="nickname" required><button class="save-score" id="saveScore" type="submit">Score opslaan</button></form><p class="leaderboard-status" id="leaderboardStatus" role="status">Ranglijst laden…</p><div class="arcade-leaderboards" id="leaderboards"></div><button class="restart" id="restart" type="button">Opnieuw starten</button><p class="hint">Druk op Enter om opnieuw te starten.</p></section>
   </main>
-  <script src="index.js?v=1.094"></script>
+  <dialog id="arcadeBestDialog" class="arcade-best-dialog"><header><strong>🏆 Beste vijf · Snake</strong><button type="button" data-close-best>Sluiten ×</button></header><p data-best-status role="status"></p><ol data-best-list></ol></dialog>
+  <script src="../arcade-best.js?v=1.095"></script>
+  <script src="index.js?v=1.095"></script>
 </body>
 </html>
 

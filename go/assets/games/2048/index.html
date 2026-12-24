@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <title>2048</title>
 
-  <link href="style/main.css?v=1.094" rel="stylesheet" type="text/css">
+  <link href="style/main.css?v=1.095" rel="stylesheet" type="text/css">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>.best-container{border:0;cursor:pointer;color:#fff;font-family:inherit;font-weight:inherit}.moves-container{display:flex;flex-direction:column;justify-content:center;align-items:center;background:#bbada0;color:white;border-radius:4px;padding:3px 8px;min-width:42px;font-weight:700}.moves-container span{font-size:9px}.moves-container b{font-size:16px}.arcade-best-dialog{border:1px solid #bbada0;border-radius:12px;background:#faf8ef;color:#594a3e;width:min(90%,350px);padding:16px;text-align:left;font:15px/1.4 Arial,sans-serif}.arcade-best-dialog::backdrop{background:#0008}.arcade-best-dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px}.arcade-best-dialog button{cursor:pointer;border:0;border-radius:6px;padding:6px 9px}.arcade-best-dialog li{margin:8px 0}.arcade-best-dialog p{font-size:13px}</style>
 </head>
 <body>
   <div class="container">
@@ -13,7 +14,8 @@
       <h1 class="title">2048</h1>
       <div class="scores-container">
         <div class="score-container">0</div>
-        <div class="best-container">0</div>
+        <button type="button" class="best-container" id="arcadeBest" aria-label="Beste vijf scores" aria-haspopup="dialog">0</button>
+        <div class="moves-container"><span>STAPPEN</span><b id="moveCount">0</b></div>
       </div>
     </div>
 
@@ -84,17 +86,19 @@
     </p>
   </div>
 
-  <script src="js/bind_polyfill.js?v=1.094"></script>
-  <script src="js/classlist_polyfill.js?v=1.094"></script>
-  <script src="js/animframe_polyfill.js?v=1.094"></script>
-  <script src="js/keyboard_input_manager.js?v=1.094"></script>
-  <script src="js/html_actuator.js?v=1.094"></script>
-  <script src="js/grid.js?v=1.094"></script>
-  <script src="js/tile.js?v=1.094"></script>
-  <script src="js/local_storage_manager.js?v=1.094"></script>
-  <script src="js/game_manager.js?v=1.094"></script>
-  <script src="js/arcade_scores.js?v=1.094"></script>
-  <script src="js/application.js?v=1.094"></script>
+  <dialog id="arcadeBestDialog" class="arcade-best-dialog"><header><strong>🏆 Beste vijf · 2048</strong><button type="button" data-close-best>Sluiten ×</button></header><p data-best-status role="status"></p><ol data-best-list></ol></dialog>
+  <script src="js/bind_polyfill.js?v=1.095"></script>
+  <script src="js/classlist_polyfill.js?v=1.095"></script>
+  <script src="js/animframe_polyfill.js?v=1.095"></script>
+  <script src="js/keyboard_input_manager.js?v=1.095"></script>
+  <script src="js/html_actuator.js?v=1.095"></script>
+  <script src="js/grid.js?v=1.095"></script>
+  <script src="js/tile.js?v=1.095"></script>
+  <script src="js/local_storage_manager.js?v=1.095"></script>
+  <script src="js/game_manager.js?v=1.095"></script>
+  <script src="../arcade-best.js?v=1.095"></script>
+  <script src="js/arcade_scores.js?v=1.095"></script>
+  <script src="js/application.js?v=1.095"></script>
 </body>
 </html>
 

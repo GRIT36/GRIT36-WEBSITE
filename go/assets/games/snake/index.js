@@ -183,6 +183,7 @@ window.addEventListener("keydown", event => {
     start();
     return;
   }
+  if (document.querySelector("dialog[open]") || event.target.closest("input,textarea,select,[contenteditable]")) return;
   const keys = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
   if (keys[event.key] && gameOverEl.hidden) {
     event.preventDefault();

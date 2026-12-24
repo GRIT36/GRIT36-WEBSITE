@@ -29,7 +29,7 @@
       var name = document.createElement("strong");
       name.textContent = entry.player_name;
       var date = entry.created_at ? new Date(entry.created_at).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-      item.append(name, document.createTextNode(" · " + entry.score + " punten" + (date ? " · " + date : "")));
+      item.append(name, document.createTextNode(" · " + entry.score + " punten" + (Number.isSafeInteger(entry.moves) ? " · " + entry.moves + " stappen · " + (entry.moves ? (entry.score / entry.moves).toFixed(2) : "0") + " per stap" : "") + (date ? " · " + date : "")));
       scoreList.appendChild(item);
     });
   }
@@ -37,6 +37,7 @@
   window.addEventListener("message", function (event) {
     if (event.origin !== location.origin || event.source !== window.parent || event.data?.channel !== "kievit-arcade" || event.data.requestId !== pendingRequest) return;
     pendingRequest = null;
+    if (event.data.action === "best") return;
     if (event.data.status !== "ok") {
       status.textContent = event.data.message || "Ranglijst niet beschikbaar. Voer de meegeleverde Supabase SQL-update uit.";
       saveButton.disabled = false;
@@ -51,9 +52,11 @@
     } else status.textContent = "Hoogste vijf scores";
   });
 
-  window.kievit2048ScoreEnd = function (score) {
+  var currentMoves = null;
+  window.kievit2048ScoreEnd = function (score, moves) {
+    currentMoves = Number.isSafeInteger(moves) ? moves : null;
     currentScore = Number(score) || 0;
-    finalScore.textContent = "Jouw score: " + currentScore;
+    finalScore.textContent = "Jouw score: " + currentScore + (currentMoves === null ? "" : " · " + currentMoves + " stappen · " + (currentMoves ? (currentScore / currentMoves).toFixed(2) : "0") + " per stap");
     panel.hidden = false;
     form.reset();
     form.hidden = false;
@@ -75,6 +78,6 @@
     saveButton.disabled = true;
     form.hidden = true;
     status.textContent = "Score opslaan…";
-    request("save", { playerName: playerName, score: currentScore });
+    request("save", { playerName: playerName, score: currentScore, moves: currentMoves });
   });
 }());

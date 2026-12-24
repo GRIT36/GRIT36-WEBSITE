@@ -52,7 +52,7 @@ KeyboardInputManager.prototype.listen = function () {
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
     // Let names, text fields and focused controls receive their normal keys.
-    if (event.isComposing || event.target.closest("input, textarea, select, [contenteditable], [role='textbox']")) return;
+    if (document.querySelector("dialog[open]") || event.isComposing || event.target.closest("input, textarea, select, [contenteditable], [role='textbox']")) return;
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];
